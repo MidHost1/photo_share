@@ -1,0 +1,11 @@
+from fastapi import FastAPI
+from routes import auth, photos
+
+app = FastAPI(title="PhotoShare API", description="API for PhotoShare application", version="1.0.0")
+
+app.include_router(auth.router)
+app.include_router(photos.router)
+
+@app.get("/")
+async def root():
+    return {"message": "PhotoShare API is running. Visit /docs for API documentation."}
