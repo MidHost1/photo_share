@@ -1,3 +1,14 @@
 .env
 
-__pycache__
+__pycache__/
+.venv/
+*.py[cod]
+*py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+.vscode/
+*.egg-info/
+.ruff_cache/
+.mypy_cache/
