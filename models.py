@@ -49,7 +49,7 @@ class User(Base):
   )
 
   is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-  
+  comments: Mapped[list["Comment"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 class Photo(Base):
     __tablename__ = "photos"
@@ -57,16 +57,30 @@ class Photo(Base):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     image_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    public_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    transformed_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-
+    
     owner: Mapped["User"] = relationship(backref="photos")
     tags: Mapped[list["Tag"]] = relationship(
         secondary=photo_m2m_tag,
         back_populates="photos",
         lazy="selectin"
     )
+    comments: Mapped[list["Comment"]] = relationship(back_populates="photo", cascade="all, delete-orphan")
+class Comment(Base):
+    __tablename__ = "comments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    photo_id: Mapped[int] = mapped_column(ForeignKey("photos.id", ondelete="CASCADE"), nullable=False)
+    user: Mapped["User"] = relationship(back_populates="comments")
+    photo: Mapped["Photo"] = relationship(back_populates="comments")

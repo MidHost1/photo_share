@@ -1,7 +1,11 @@
+import os
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
+from dotenv import load_dotenv
 
-DATABASE_URL = "postgresql+asyncpg://postgres:postgres@localhost:5432/photoshare"
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 engine = create_async_engine(DATABASE_URL, echo=True)
 
