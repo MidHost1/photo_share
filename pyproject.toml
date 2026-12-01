@@ -25,7 +25,21 @@ dependencies = [
 ]
 
 [tool.poetry]
-packages = [{include = "photo_share", from = "src"}]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+concurrency = ["greenlet", "thread"]
+source = ["."]
+omit = [
+    "tests/*",
+    "alembic/*",
+    ".venv/*",
+    "src/*",
+]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
@@ -34,5 +48,9 @@ build-backend = "poetry.core.masonry.api"
 [dependency-groups]
 dev = [
     "pytest (>=9.2.0,<10.0.0)",
-    "black (>=26.10.1,<27.0.0)"
+    "black (>=26.10.1,<27.0.0)",
+    "pytest-asyncio (>=1.5.0,<2.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "httpx (>=0.29.0,<0.30.0)",
+    "aiosqlite (>=0.22.1,<0.23.0)"
 ]
