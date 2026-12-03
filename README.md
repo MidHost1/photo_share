@@ -67,3 +67,10 @@ poetry run pytest --cov=. --cov-report=term-missing
 ```
 
 Current test coverage reaches **99%**.
+
+## Live Deployment
+
+The application is deployed and running on **Fly.io**:
+
+- **Base URL:** https://photo-share-midhost.fly.dev
+- **Interactive API Docs (Swagger):** https://photo-share-midhost.fly.dev/docs
