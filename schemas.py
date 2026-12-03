@@ -1,13 +1,13 @@
 from datetime import datetime
 from typing import List
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from models import UserRole
 
 
 class UserCreate(BaseModel):
-    username: str
+    username: str = Field(max_length=50)
     email: EmailStr
     password: str
 
@@ -21,6 +21,15 @@ class UserResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+    
+class UserProfile(BaseModel):
+    username: str
+    created_at: datetime
+    photos_count: int
+    
+class UserUpdate(BaseModel):
+    username: str | None = Field(default=None, max_length=50)
+    email: EmailStr | None = None
 
 class PhotoBase(BaseModel):
     description: str

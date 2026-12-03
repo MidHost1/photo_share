@@ -149,6 +149,20 @@ async def create_transformed_photo_link(
     if photo is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Photo not found.")
 
+    is_owner = photo.user_id == current_user.id
+    is_admin = current_user.role == UserRole.admin
+    if not (is_owner or is_admin):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You don't have permission.",
+        )
+
+    if photo.public_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This photo can't be transformed (no Cloudinary public_id).",
+        )
+        
     target_url = build_transformed_photo_url(
         public_id=photo.public_id,
         width=payload.width,
@@ -174,7 +188,7 @@ def _parse_tags(raw_tags: str | None) -> list[str]:
 @router.post("/upload", response_model=PhotoResponse, status_code=status.HTTP_201_CREATED)
 async def upload_photo(
     file: UploadFile = File(...),
-    description: str | None = Form(default=None),
+    description: str = Form(...),
     tags: str | None = Form(default=None, description="Tags, for example: sea, night"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
